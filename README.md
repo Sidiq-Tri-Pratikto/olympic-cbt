@@ -43,7 +43,7 @@ Untuk mengganti paket ujian, cukup ubah `"examPack"` di `config.json` (mis. `"ex
 
 ---
 
-## Mulai Cepat (Quick Start)
+## Quick Start
 
 ### 1. Siapkan Konfigurasi
 
