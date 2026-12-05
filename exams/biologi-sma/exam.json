@@ -1,0 +1,188 @@
+{
+  "title": "Simulasi Ujian Biologi SMA — Olympic CBT",
+  "subject": "Biologi",
+  "description": "Paket ujian Biologi SMA komprehensif (8 soal, 100 poin) mencakup Biologi Sel, Transpor Membran, Fotosintesis & Respirasi Seluler, Genetika Mendel, Sistem Peredaran Darah & Imun, serta Ekologi. Menggunakan format Pilihan Ganda, Pilihan Ganda Kompleks (MCMA), Benar/Salah, Isian Singkat beralias, dan Uraian ber-rubrik.",
+  "shuffleSections": {
+    "A": true,
+    "B": false
+  },
+  "items": [
+    {
+      "id": "BIO01",
+      "bab": "Biologi Sel & Organel",
+      "topik": "Fungsi badan Golgi dalam modifikasi dan sekresi protein",
+      "section": "A",
+      "minSeconds": 25,
+      "intro": "Pada sel kelenjar pankreas yang aktif menghasilkan enzim pencernaan (protein sekresi), polipeptida yang disintesis di ribosom retikulum endoplasma kasar (REK) akan dikirim menuju organel tertentu untuk mengalami modifikasi kimia (seperti glikosilasi), penyortiran, dan pengemasan ke dalam vesikel sekretorik sebelum dikeluarkan melalui eksositosis. Organel yang berperan utama dalam tahap tersebut adalah...",
+      "pembahasan": "Badan Golgi (aparatus Golgi) menerima protein dan lipid dari RE melalui vesikel transpor di sisi cis, memodifikasinya (misalnya glikosilasi), lalu menyortir dan mengemasnya ke dalam vesikel sekretorik di sisi trans untuk disekresikan keluar sel atau dikirim ke lisosom.",
+      "parts": [
+        {
+          "kind": "mcq",
+          "options": [
+            "Badan Golgi (aparatus Golgi)",
+            "Peroksisom",
+            "Sentriol",
+            "Vakuola kontraktil"
+          ],
+          "correctIndex": 0,
+          "shuffleOptions": true,
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": "BIO02",
+      "bab": "Biologi Sel & Respirasi Seluler",
+      "topik": "Organel bermembran ganda penghasil utama ATP sel eukariotik",
+      "section": "A",
+      "minSeconds": 25,
+      "intro": "Tuliskan nama satu organel bermembran ganda pada sel eukariotik yang memiliki lipatan membran dalam (krista), DNA sirkular sendiri, serta menjadi tempat berlangsungnya siklus Krebs dan fosforilasi oksidatif sebagai penghasil utama ATP sel!",
+      "pembahasan": "Mitokondria memiliki membran luar dan membran dalam berlipat-lipat (krista) yang memperluas permukaan untuk rantai transpor elektron serta matriks tempat berlangsungnya dekarboksilasi oksidatif dan siklus Krebs.",
+      "parts": [
+        {
+          "kind": "short",
+          "answer": "Mitokondria",
+          "aliases": [
+            "mitochondria",
+            "mitokondrion",
+            "mitochondrion"
+          ],
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": "BIO03",
+      "bab": "Transpor Membran",
+      "topik": "Osmosis dan peristiwa plasmolisis pada sel tumbuhan",
+      "section": "A",
+      "minSeconds": 20,
+      "intro": "Tentukan apakah pernyataan berikut BENAR atau SALAH:\n\"Ketika sel tumbuhan hidup direndam di dalam larutan garam pekat yang bersifat hipertonik terhadap cairan sel, air akan berpindah keluar dari vakuola secara osmosis menuju larutan luar sehingga volume protoplasma menyusut dan membran plasma terlepas dari dinding sel (plasmolisis).\"",
+      "pembahasan": "Pernyataan tersebut BENAR. Pada lingkungan hipertonik (konsentrasi zat terlarut lebih tinggi, potensial air lebih rendah), air keluar dari sel melalui membran semipermeabel secara osmosis sehingga tekanan turgor hilang dan membran plasma lepas dari dinding sel — peristiwa ini disebut plasmolisis.",
+      "parts": [
+        {
+          "kind": "tf",
+          "answer": "B",
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": "BIO04",
+      "bab": "Fotosintesis & Respirasi Seluler",
+      "topik": "Mekanisme reaksi terang dan siklus Calvin pada tumbuhan C3",
+      "section": "A",
+      "minSeconds": 40,
+      "intro": "Pilih SEMUA pernyataan yang BENAR mengenai proses fotosintesis pada tumbuhan C3 berikut ini:",
+      "pembahasan": "Reaksi terang terjadi di membran tilakoid kloroplas, memecah H₂O (fotolisis) untuk melepaskan O₂ serta menghasilkan ATP dan NADPH. Siklus Calvin terjadi di stroma dengan bantuan enzim RuBisCO yang memfiksasi CO₂ ke RuBP; siklus ini tidak membutuhkan cahaya secara langsung tetapi umumnya berlangsung siang hari saat ATP dan NADPH tersedia. Oksigen (O₂) berasal dari pemecahan air (H₂O), bukan dari CO₂.",
+      "parts": [
+        {
+          "kind": "mcma",
+          "options": [
+            "Reaksi terang berlangsung di membran tilakoid dan menghasilkan ATP, NADPH, serta gas O₂ hasil fotolisis air.",
+            "Siklus Calvin hanya dapat berlangsung pada malam hari ketika tidak ada cahaya matahari sama sekali.",
+            "Fiksasi karbon (CO₂) pada tahap awal siklus Calvin di stroma dikatalisis oleh enzim RuBisCO yang mengikat CO₂ pada senyawa RuBP.",
+            "Gas oksigen (O₂) yang dilepaskan selama fotosintesis berasal dari pemecahan molekul karbon dioksida (CO₂)."
+          ],
+          "correctIndices": [0, 2],
+          "shuffleOptions": true,
+          "points": 15
+        }
+      ]
+    },
+    {
+      "id": "BIO05",
+      "bab": "Genetika Mendel",
+      "topik": "Persilangan dihibrid tidak seimbang (BbKk × Bbkk) menggunakan kotak Punnett",
+      "section": "A",
+      "minSeconds": 45,
+      "intro": "Pada tanaman kacang kapri (Pisum sativum), alel B (biji bulat) dominan penuh terhadap b (biji kisut), dan alel K (biji kuning) dominan penuh terhadap k (biji hijau). Perhatikan diagram Kotak Punnett untuk persilangan antara individu bergenotipe `BbKk` dengan `Bbkk` di bawah ini. Berapa persentase keturunan yang diharapkan memiliki fenotipe **biji bulat berwarna kuning**?",
+      "svg": "<svg viewBox=\"0 0 460 202\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Kotak Punnett persilangan BbKk kali Bbkk\"><rect x=\"0\" y=\"0\" width=\"460\" height=\"202\" rx=\"8\" fill=\"#ffffff\"/><text x=\"230\" y=\"22\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Kotak Punnett: BbKk × Bbkk</text><rect x=\"22\" y=\"34\" width=\"64\" height=\"30\" fill=\"#e2e8f0\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"54\" y=\"53\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#334155\">Gamet</text><rect x=\"86\" y=\"34\" width=\"88\" height=\"30\" fill=\"#dbeafe\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"130\" y=\"53\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">BK</text><rect x=\"174\" y=\"34\" width=\"88\" height=\"30\" fill=\"#dbeafe\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"218\" y=\"53\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Bk</text><rect x=\"262\" y=\"34\" width=\"88\" height=\"30\" fill=\"#dbeafe\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"306\" y=\"53\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">bK</text><rect x=\"350\" y=\"34\" width=\"88\" height=\"30\" fill=\"#dbeafe\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"394\" y=\"53\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">bk</text><rect x=\"22\" y=\"64\" width=\"64\" height=\"46\" fill=\"#dcfce7\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"54\" y=\"91\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"12\" font-weight=\"700\" fill=\"#166534\">Bk</text><rect x=\"86\" y=\"64\" width=\"88\" height=\"46\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/><text x=\"130\" y=\"92\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">BBKk</text><rect x=\"174\" y=\"64\" width=\"88\" height=\"46\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/><text x=\"218\" y=\"92\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">BBkk</text><rect x=\"262\" y=\"64\" width=\"88\" height=\"46\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/><text x=\"306\" y=\"92\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">BbKk</text><rect x=\"350\" y=\"64\" width=\"88\" height=\"46\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/><text x=\"394\" y=\"92\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Bbkk</text><rect x=\"22\" y=\"110\" width=\"64\" height=\"46\" fill=\"#dcfce7\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"54\" y=\"137\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"12\" font-weight=\"700\" fill=\"#166534\">bk</text><rect x=\"86\" y=\"110\" width=\"88\" height=\"46\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/><text x=\"130\" y=\"138\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">BbKk</text><rect x=\"174\" y=\"110\" width=\"88\" height=\"46\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/><text x=\"218\" y=\"138\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Bbkk</text><rect x=\"262\" y=\"110\" width=\"88\" height=\"46\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/><text x=\"306\" y=\"138\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">bbKk</text><rect x=\"350\" y=\"110\" width=\"88\" height=\"46\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/><text x=\"394\" y=\"138\" text-anchor=\"middle\" font-family=\"ui-monospace,monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">bbkk</text><text x=\"230\" y=\"182\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"11\" fill=\"#475569\">Keterangan: B = Bulat (dominan), b = Kisut | K = Kuning (dominan), k = Hijau</text></svg>",
+      "pembahasan": "Dari 8 kombinasi genotipe yang sama peluangnya pada Kotak Punnett (BbKk × Bbkk), genotipe berfenotipe bulat-kuning (B_K_) adalah BBKk (1) dan BbKk (2), yaitu 3 dari 8 kombinasi = 37,5%. Cara cepat: P(B_) = 3/4 dan P(K_) = 1/2, sehingga P(B_K_) = 3/4 × 1/2 = 3/8 = 37,5%.",
+      "parts": [
+        {
+          "kind": "mcq",
+          "options": [
+            "37,5% (3 dari 8 kombinasi)",
+            "56,25% (9 dari 16 kombinasi)",
+            "25% (2 dari 8 kombinasi)",
+            "12,5% (1 dari 8 kombinasi)"
+          ],
+          "correctIndex": 0,
+          "shuffleOptions": true,
+          "points": 15
+        }
+      ]
+    },
+    {
+      "id": "BIO06",
+      "bab": "Sistem Peredaran Darah & Imun",
+      "topik": "Sirkulasi pulmonal serta peran limfosit B dalam imunitas humoral",
+      "section": "A",
+      "minSeconds": 35,
+      "intro": "Pilih SEMUA pernyataan yang BENAR mengenai sistem peredaran darah dan sistem pertahanan tubuh manusia:",
+      "pembahasan": "Arteri pulmonalis membawa darah kaya CO₂ (miskin O₂) dari ventrikel kanan ke paru-paru, sedangkan vena pulmonalis membawa darah kaya O₂ dari paru-paru ke atrium kiri. Limfosit B yang teraktivasi berdiferensiasi menjadi sel plasma yang mensekresikan antibodi (imunitas humoral). Eritrosit mamalia/manusia dewasa tidak memiliki inti sel agar kapasitas pengangkutan hemoglobin maksimal.",
+      "parts": [
+        {
+          "kind": "mcma",
+          "options": [
+            "Arteri pulmonalis mengalirkan darah miskin oksigen (kaya CO₂) dari ventrikel kanan jantung menuju paru-paru.",
+            "Limfosit B yang teraktivasi berdiferensiasi menjadi sel plasma penghasil antibodi (imunoglobulin) untuk respon imun humoral.",
+            "Vena pulmonalis membawa darah kaya CO₂ dari seluruh tubuh kembali ke atrium kanan jantung.",
+            "Sel darah merah (eritrosit) manusia dewasa memiliki inti sel berukuran besar agar dapat aktif membelah di pembuluh darah."
+          ],
+          "correctIndices": [0, 1],
+          "shuffleOptions": true,
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": "BIO07",
+      "bab": "Ekologi & Piramida Energi",
+      "topik": "Aliran energi antar tingkat trofik (Aturan 10% Lindeman)",
+      "section": "A",
+      "minSeconds": 35,
+      "passage": "Studi Kasus Ekosistem Padang Rumput Sabana: Di suatu kawasan sabana tropis, komunitas rumput (produsen) menghasilkan produktivitas primer bersih sebesar 25.000 kkal/m²/tahun. Energi tersebut mengalir melalui rantai makanan sederhana: Rumput → Belalang (Konsumen I) → Burung pemakan serangga (Konsumen II) → Ular (Konsumen III). Sesuai hukum efisiensi ekologi Lindeman (aturan 10%), rata-rata hanya 10% energi dari satu tingkat trofik yang tersimpan dan tersedia bagi tingkat trofik di atasnya, sementara sisanya hilang terutama sebagai panas respirasi dan bahan tidak tercerna.",
+      "intro": "Perhatikan studi kasus dan diagram Piramida Energi di bawah ini. Berapa besar energi (dalam satuan `kkal/m²/tahun`) yang tersedia pada tingkat trofik **Konsumen III (Ular)**? (Tuliskan angkanya saja atau beserta satuan `kkal`).",
+      "svg": "<svg viewBox=\"0 0 460 214\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Piramida Energi Ekosistem Sabana\"><rect x=\"0\" y=\"0\" width=\"460\" height=\"214\" rx=\"8\" fill=\"#ffffff\"/><text x=\"210\" y=\"20\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#0f172a\">Piramida Energi Padang Rumput Sabana</text><polygon points=\"165,30 255,30 278,68 142,68\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"210\" y=\"53\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#991b1b\">Konsumen III: ? kkal</text><polygon points=\"138,73 282,73 312,111 108,111\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/><text x=\"210\" y=\"96\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#92400e\">Konsumen II (Burung): 250 kkal</text><polygon points=\"103,116 317,116 352,154 68,154\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"210\" y=\"139\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#166534\">Konsumen I (Belalang): 2.500 kkal</text><polygon points=\"62,159 358,159 396,199 24,199\" fill=\"#bbf7d0\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"210\" y=\"183\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#14532d\">Produsen (Rumput): 25.000 kkal/m²/tahun</text><line x1=\"418\" y1=\"182\" x2=\"418\" y2=\"44\" stroke=\"#0284c7\" stroke-width=\"2\"/><polygon points=\"418,36 413,47 423,47\" fill=\"#0284c7\"/><text x=\"434\" y=\"114\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0369a1\" transform=\"rotate(-90 434 114)\">Transfer energi ×10%</text></svg>",
+      "pembahasan": "Berdasarkan aturan 10% Lindeman: Produsen = 25.000 kkal → Konsumen I = 10% × 25.000 = 2.500 kkal → Konsumen II = 10% × 2.500 = 250 kkal → Konsumen III = 10% × 250 = 25 kkal/m²/tahun.",
+      "parts": [
+        {
+          "kind": "short",
+          "answer": "25",
+          "aliases": [
+            "25 kkal",
+            "25 kkal/m2/tahun",
+            "25 kkal/m²/tahun"
+          ],
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": "BIO08",
+      "bab": "Ekologi & Dampak Lingkungan",
+      "topik": "Analisis proses eutrofikasi dan strategi mitigasi ekosistem perairan",
+      "section": "B",
+      "minSeconds": 150,
+      "passage": "Studi Kasus Danau Rawa Hijau: Dalam dua tahun terakhir, area pertanian di sekitar Danau Rawa Hijau menggunakan pupuk kimia kaya senyawa nitrat (NO₃⁻) dan fosfat (PO₄³⁻) secara berlebihan. Saat musim hujan, limpasan air permukaan (runoff) membawa kelebihan nutrien tersebut masuk ke perairan danau. Akibatnya, permukaan air berubah menjadi hijau pekat karena pertumbuhan alga dan fitoplankton secara masif (algal bloom). Beberapa minggu kemudian, warga menemukan ribuan ikan mati mengambang di tepi danau disertai penurunan drastis kadar oksigen terlarut (dissolved oxygen / DO) di perairan.",
+      "intro": "Bacalah studi kasus Danau Rawa Hijau di atas dengan saksama, lalu jawablah pertanyaan uraian berikut secara terstruktur dan ilmiah.",
+      "pembahasan": "Eutrofikasi diawali pengayaan nutrien (N dan P) yang memicu algal bloom. Lapisan alga menutup penetrasi cahaya ke tumbuhan air di dasar sehingga fotosintesis dasar berhenti. Ketika massa alga mati, bakteri dekomposer aerob menguraikannya secara masif sambil mengonsumsi oksigen terlarut (DO) hingga terjadi hipoksia/anoksia yang mematikan ikan.",
+      "parts": [
+        {
+          "key": "a",
+          "kind": "long",
+          "prompt": "Jelaskan secara runtut: (1) mekanisme proses eutrofikasi mulai dari masuknya limpasan pupuk hingga kematian massal ikan (wajib mengaitkan penetrasi cahaya, dekomposer aerob, dan kadar oksigen terlarut/DO), serta (2) dua langkah mitigasi ekologis yang konkret dan efektif untuk memulihkan dan mencegah terulangnya kondisi tersebut.",
+          "points": 20,
+          "rubric": [
+            "Mengidentifikasi peran pengayaan nutrien (NO₃⁻ dan PO₄³⁻) dari limpasan pupuk sebagai pemicu ledakan populasi alga (algal bloom) [4 poin].",
+            "Menjelaskan terhalangnya penetrasi cahaya matahari ke lapisan perairan bawah sehingga menghambat fotosintesis tumbuhan air dan memicu kematian vegetasi/alga [5 poin].",
+            "Menjelaskan lonjakan aktivitas bakteri dekomposer aerob saat menguraikan biomassa alga yang mati, meningkatkan BOD dan menurunkan oksigen terlarut (DO) secara drastis (hipoksia) hingga mematikan ikan [5 poin].",
+            "Mengusulkan minimal 2 langkah mitigasi ekologis konkret dan relevan (misalnya: zona penyangga vegetasi riparian, pengurangan/pengaturan dosis pupuk organik-anorganik, biomanipulasi/fitoremediasi, aerasi mekanis, atau pemanenan biomassa alga) beserta alasan ilmiahnya [6 poin]."
+          ]
+        }
+      ]
+    }
+  ]
+}

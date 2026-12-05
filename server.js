@@ -10,6 +10,8 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const { analyzeCohort } = require('./lib/forensics');
+const { loadExamPack, listExamPacks, computeExamSummary } = require('./lib/exam-loader');
+const { isAutoGradedKind } = require('./lib/grading');
 
 const ROOT = __dirname;
 const PUB = path.join(ROOT, 'public');
@@ -53,15 +55,7 @@ if (Object.keys(DEFAULT_CONFIG).some((k) => !(k in CFG_FILE_OBJ))) {
 }
 
 // ---------- muat paket soal modular ----------
-function loadExamPack(packName) {
-  const safe = String(packName || 'demo-olympiad').replace(/[^a-zA-Z0-9_-]/g, '');
-  const p = path.join(ROOT, 'exams', safe, 'questions.js');
-  if (!fs.existsSync(p)) {
-    throw new Error(`Paket soal "${safe}" tidak ditemukan di ${p}`);
-  }
-  return require(p);
-}
-const Q = loadExamPack(CFG.examPack);
+const Q = loadExamPack(CFG.examPack, ROOT);
 const checkStrict = Q.checkPartStrict || Q.checkPart;
 
 // ---------- daftar siswa ----------
@@ -126,18 +120,7 @@ function examOf(token) {
   if (!EXAMS[token]) EXAMS[token] = Q.buildExam(CFG.seedUjian, token);
   return EXAMS[token];
 }
-const EXAM_SUMMARY = Q.EXAM_SUMMARY || (() => {
-  const it = examOf('preview');
-  return {
-    totalPoin: Q.TOTAL_POINTS,
-    jumlahA: it.filter((q) => q.section === 'A').length,
-    poinA: it.filter((q) => q.section === 'A').reduce((s, q) => s + q.parts.reduce((a, p) => a + p.points, 0), 0),
-    jumlahB: it.filter((q) => q.section === 'B').length,
-    poinB: it.filter((q) => q.section === 'B').reduce((s, q) => s + q.parts.reduce((a, p) => a + p.points, 0), 0),
-    poinBOtomatis: it.filter((q) => q.section === 'B').reduce((s, q) => s + q.parts.filter((p) => p.kind === 'short').reduce((a, p) => a + p.points, 0), 0),
-    poinBManual: it.filter((q) => q.section === 'B').reduce((s, q) => s + q.parts.filter((p) => p.kind === 'long').reduce((a, p) => a + p.points, 0), 0),
-  };
-})();
+const EXAM_SUMMARY = Q.EXAM_SUMMARY || computeExamSummary(examOf('preview'));
 
 // ---------- state ----------
 const STATE_FILE = path.join(DATA, 'state.json');
@@ -230,8 +213,8 @@ function nilai(token) {
     let sk = 0;
     for (const p of it.parts) {
       const ans = (s.jawaban[p.pid] || {}).v || '';
-      if (p.kind === 'short') {
-        const g = Q.checkPart(p, ans);
+      if (isAutoGradedKind(p.kind)) {
+        const g = Q.checkPart(p, ans) || 0;
         auto += g; sk += g; maxAuto += p.points;
       } else {
         maxManual += p.points;
@@ -508,6 +491,8 @@ function overview() {
     now,
     judul: CFG.judul,
     examPack: CFG.examPack,
+    examPacks: listExamPacks(ROOT),
+    ringkasanSoal: EXAM_SUMMARY,
     kamera: !!CFG.kamera,
     daftarMandiri: !!CFG.daftarMandiri,
     daftarTerbuka: !!CFG.daftarMandiri && daftarTerbuka(),
@@ -537,11 +522,30 @@ function detail(token) {
     nilai: nilai(token),
     forensik,
     soal: items.map((it) => ({
-      no: it.no, id: it.id, bab: it.bab, topik: it.topik, section: it.section, intro: it.intro, code: it.code, keyNotes: it.keyNotes || null,
+      no: it.no,
+      id: it.id,
+      bab: it.bab,
+      topik: it.topik,
+      section: it.section,
+      intro: it.intro,
+      passage: it.passage || null,
+      code: it.code || null,
+      visual: it.visual || null,
+      svg: it.svg || null,
+      keyNotes: it.keyNotes || null,
       parts: it.parts.map((p) => {
         const tm = dtByPid[p.pid] || null;
         return {
-          pid: p.pid, key: p.key, kind: p.kind, prompt: p.prompt || null, points: p.points, kunci: p.answer || null, rubrik: p.rubric || null,
+          pid: p.pid,
+          key: p.key,
+          kind: p.kind,
+          prompt: p.prompt || null,
+          format: p.format || null,
+          options: Array.isArray(p.options) ? p.options : null,
+          points: p.points,
+          kunci: p.answer || null,
+          aliases: Array.isArray(p.aliases) ? p.aliases : null,
+          rubrik: p.rubric || null,
           jawaban: (s.jawaban[p.pid] || {}).v || '',
           skorOtomatis: Q.checkPart(p, (s.jawaban[p.pid] || {}).v || ''),
           skorManual: s.nilaiManual[p.pid],
@@ -695,22 +699,44 @@ function exportForensik() {
 }
 
 function renderCetak(tokens, denganKunci) {
+  const fmtPrint = (s) => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  const kindLabel = (it) => {
+    if (it.parts.length === 1) {
+      return { mcq: 'Pilihan ganda', mcma: 'Pilihan ganda kompleks', tf: 'Benar / Salah', short: 'Isian singkat', long: 'Uraian' }[it.parts[0].kind] || (it.section === 'A' ? 'Bagian A' : 'Uraian');
+    }
+    return it.section === 'A' ? 'Bagian A' : 'Uraian';
+  };
   const blok = tokens.map((t) => {
     const m = SISWA[t];
     const items = examOf(t);
     const soal = items.map((it) => `
-      <div class="q"><div class="qh">Soal ${it.no} <span>${it.section === 'A' ? 'Isian singkat' : 'Uraian'} · ${it.parts.reduce((a, p) => a + p.points, 0)} poin</span>${denganKunci ? ` <em>[${it.id} · ${esc(it.bab)} · ${esc(it.topik)}]</em>` : ''}</div>
-      <p>${esc(it.intro).replace(/`([^`]+)`/g, '<code>$1</code>')}</p>
+      <div class="q"><div class="qh">Soal ${it.no} <span>${kindLabel(it)} · ${it.parts.reduce((a, p) => a + p.points, 0)} poin</span>${denganKunci ? ` <em>[${esc(it.id)} · ${esc(it.bab)} · ${esc(it.topik)}]</em>` : ''}</div>
+      ${it.passage ? `<div class="passage">${fmtPrint(it.passage)}</div>` : ''}
+      <p>${fmtPrint(it.intro)}</p>
       ${it.code ? `<pre>${esc(it.code)}</pre>` : ''}
-      ${it.parts.map((p) => `<div class="p">${p.prompt ? `<b>(${p.key})</b> ${esc(p.prompt)}` : ''}
-        ${denganKunci ? `<div class="k">Kunci: <b>${p.answer ? esc(p.answer) : '(uraian, lihat rubrik)'}</b>${p.rubric ? '<ul>' + p.rubric.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}</div>` : `<div class="box ${p.kind}">Jawaban:</div>`}</div>`).join('')}
-      ${denganKunci && it.keyNotes ? `<div class="k">Catatan: ${esc(it.keyNotes)}</div>` : ''}
+      ${it.svg ? `<div class="svgwrap">${it.svg}</div>` : ''}
+      ${it.parts.map((p) => {
+        const optsHtml = Array.isArray(p.options) && p.options.length
+          ? `${p.kind === 'mcma' ? '<div class="hint">(Pilih semua yang benar)</div>' : ''}<ul class="opts">${p.options.map((o) => `<li><b>${esc(o.key)}.</b> ${fmtPrint(o.text)}</li>`).join('')}</ul>`
+          : '';
+        const boxHtml = p.kind === 'mcq' || p.kind === 'mcma' || p.kind === 'tf'
+          ? `<div class="box obj">Jawaban${p.kind === 'mcma' ? ' (semua yang benar)' : p.kind === 'tf' ? ' (B / S)' : ''}:</div>`
+          : `<div class="box ${esc(p.kind)}">Jawaban:</div>`;
+        return `<div class="p">${p.prompt ? `<b>(${esc(p.key)})</b> ${fmtPrint(p.prompt)}` : ''}${optsHtml}
+        ${denganKunci ? `<div class="k">Kunci: <b>${p.answer ? esc(p.answer) : '(uraian, lihat rubrik)'}</b>${Array.isArray(p.aliases) && p.aliases.length ? ` <span class="al">(juga diterima: ${esc(p.aliases.join(', '))})</span>` : ''}${p.rubric ? '<ul>' + p.rubric.map((x) => `<li>${fmtPrint(x)}</li>`).join('') + '</ul>' : ''}</div>` : boxHtml}</div>`;
+      }).join('')}
+      ${denganKunci && it.keyNotes ? `<div class="k">Catatan: ${fmtPrint(it.keyNotes)}</div>` : ''}
       </div>`).join('');
     return `<section><header><h1>${esc(CFG.judul)}${denganKunci ? ' — KUNCI' : ''}</h1><div>Nama: <b>${esc(m.nama)}</b> · Asal: ${esc(m.kelas)} · Kode varian: <b>${t}</b> · Waktu: ${CFG.durasiMenit} menit</div></header>${soal}</section>`;
   }).join('');
   return `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${denganKunci ? 'Kunci' : 'Lembar soal'} ${esc(CFG.judul)}</title>
   <style>body{font:14px/1.45 system-ui,sans-serif;margin:24px;color:#111}section{page-break-after:always}header{border-bottom:2px solid #111;margin-bottom:12px}h1{font-size:18px;margin:0 0 4px}
   .q{margin:14px 0;page-break-inside:avoid}.qh{font-weight:700}.qh span{font-weight:400;color:#555}em{color:#a33;font-style:normal;font-size:12px}pre{background:#f4f4f4;padding:8px 10px;border-radius:4px;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+  .passage{background:#f8fafc;border-left:3px solid #334155;padding:8px 10px;margin:6px 0;font-size:13.5px}.svgwrap{margin:8px 0;text-align:center}.svgwrap svg{max-width:100%;height:auto}
+  .opts{list-style:none;padding:0;margin:6px 0}.opts li{margin:2px 0}.hint{font-size:12px;color:#555;font-style:italic;margin-top:4px}.al{font-size:12px;color:#555}
   .box{border:1px solid #999;min-height:28px;padding:4px 6px;color:#999;font-size:12px;margin-top:6px}.box.long{min-height:160px}.k{background:#fff6e0;border-left:3px solid #e0a000;padding:4px 8px;margin-top:6px}code{background:#f4f4f4;padding:0 3px}
   @media print{body{margin:0}}</style></head><body>${blok}</body></html>`;
 }

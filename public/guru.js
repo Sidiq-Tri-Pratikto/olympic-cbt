@@ -2,7 +2,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   let data = null, sortK = 'urut', sortDir = 1, buka = null, mode = 'tabel', dtServer = 0;
 
   async function api(path, body) {
@@ -73,7 +73,16 @@
     jamUjian();
 
     const info = [];
-    if (data.daftarMandiri) info.push(`<div class="ic"><span class="lbl">Kode akses pendaftaran</span><div class="val"><span class="besar">${esc(data.kodeAkses)}</span><button class="salin" data-c="${esc(data.kodeAkses)}">Salin</button></div><span class="sub">${data.daftarTerbuka ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup'} · Paket: <b>${esc(data.examPack)}</b></span></div>`);
+    if (data.examPack) {
+      const packs = Array.isArray(data.examPacks) ? data.examPacks : [];
+      const activeObj = packs.find((p) => p && typeof p === 'object' && (p.name === data.examPack || p.id === data.examPack));
+      const subBits = [];
+      if (activeObj && activeObj.subject) subBits.push(esc(activeObj.subject));
+      if (activeObj && activeObj.format) subBits.push(esc(String(activeObj.format).toUpperCase()));
+      if (packs.length > 1) subBits.push(`${packs.length} paket tersedia`);
+      info.push(`<div class="ic"><span class="lbl">Paket soal aktif</span><div class="val"><span class="pack-name">${esc(data.examPack)}</span></div><span class="sub">${subBits.join(' · ') || 'Paket ujian aktif'}</span></div>`);
+    }
+    if (data.daftarMandiri) info.push(`<div class="ic"><span class="lbl">Kode akses pendaftaran</span><div class="val"><span class="besar">${esc(data.kodeAkses)}</span><button class="salin" data-c="${esc(data.kodeAkses)}">Salin</button></div><span class="sub">${data.daftarTerbuka ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup'}</span></div>`);
     info.push(`<div class="ic"><span class="lbl">Tautan ujian</span><div class="val"><code>${esc(location.origin)}</code><button class="salin" data-c="${esc(location.origin)}">Salin</button></div><span class="sub">${data.wajibSEB ? (data.sebStrictHash ? 'Wajib SEB (ConfigKeyHash aktif)' : 'Wajib Safe Exam Browser') : 'SEB tidak diwajibkan'}</span></div>`);
     if (data.wajibSEB && data.kodeHP) {
       const u = `${location.origin}/hp/${data.kodeHP}`;
@@ -204,26 +213,77 @@
   $('b-mulai').onclick = async () => { if (window.confirm('Buka ujian sekarang? Peserta yang sudah masuk bisa langsung mulai.')) { await api('/api/guru/ujian', { aksi: data.ujian.status === 'selesai' ? 'buka-lagi' : 'mulai' }); muat(); } };
   $('b-tutup').onclick = async () => { if (window.confirm('Tutup ujian? Jawaban semua peserta yang masih mengerjakan akan dikumpulkan sekarang.')) { await api('/api/guru/ujian', { aksi: 'tutup' }); muat(); } };
 
+  const parseKeySet = (v) => new Set(String(v || '').toUpperCase().split(/[\s,;]+/).filter(Boolean));
+  const KIND_LBL = { mcq: 'Pilihan Ganda', mcma: 'PG Kompleks', tf: 'Benar/Salah', short: 'Isian Singkat', long: 'Uraian' };
+
   async function bukaDetail(t) {
     buka = t;
     const d = await api('/api/guru/detail?token=' + encodeURIComponent(t));
     const n = d.nilai;
     const f = d.forensik;
-    let h = `<div class="dh"><h2>${esc(d.siswa.nama)}</h2><code>${t}</code><span class="st ${d.status}">${LABEL[d.status] || d.status}</span>${f ? `<span class="risk ${f.risiko}">${f.risiko}</span>` : ''}<button class="btn sm" id="tutup-d" style="margin-left:auto">Tutup ✕</button></div><div class="db">
-      <div class="ring"><div><b>${n.total}</b><span>Nilai total</span></div><div><b>${n.auto}/${n.maxAuto}</b><span>Isian (otomatis)</span></div><div><b>${n.manual}/${n.maxManual}</b><span>Uraian</span></div><div><b>${d.log.filter((e) => e.serius).length}</b><span>Kejadian serius</span></div></div>`;
+    const packName = d.examPack || (data && data.examPack) || '';
+    let h = `<div class="dh"><h2>${esc(d.siswa.nama)}</h2><code>${t}</code><span class="st ${d.status}">${LABEL[d.status] || d.status}</span>${f ? `<span class="risk ${f.risiko}">${f.risiko}</span>` : ''}${packName ? `<span class="pack-pill">${esc(packName)}</span>` : ''}<button class="btn sm" id="tutup-d" style="margin-left:auto">Tutup ✕</button></div><div class="db">
+      <div class="ring"><div><b>${n.total}</b><span>Nilai total</span></div><div><b>${n.auto}/${n.maxAuto}</b><span>Otomatis</span></div><div><b>${n.manual}/${n.maxManual}</b><span>Uraian</span></div><div><b>${d.log.filter((e) => e.serius).length}</b><span>Kejadian serius</span></div></div>`;
     if (f) {
       h += `<div class="fbox ${f.risiko}"><b>Audit Forensik: Risiko ${f.risiko} (skor ${f.skorRisiko})</b>${f.alasan.length ? `<ul>${f.alasan.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : '<div class="meta">Tidak ditemukan anomali kecepatan, kolusi, atau artefak AI.</div>'}</div>`;
     }
-    h += `<p class="muted" style="font-size:14px;margin:0 0 6px"><a href="/guru/cetak?token=${t}" target="_blank">Soal varian ini</a> · <a href="/guru/cetak?token=${t}&kunci=1" target="_blank">Kunci varian ini</a></p>`;
+    h += `<p class="muted" style="font-size:14px;margin:0 0 6px"><a href="/guru/cetak?token=${t}" target="_blank">Soal varian ini</a> · <a href="/guru/cetak?token=${t}&kunci=1" target="_blank">Kunci varian ini</a>${packName ? ` · Paket: <code>${esc(packName)}</code>` : ''}</p>`;
     h += `<details id="d-foto"><summary><b>Foto kamera</b> <span class="muted">(klik untuk memuat)</span></summary><div class="gal" id="gal"></div></details>`;
     h += `<details><summary><b>Log kejadian (${d.log.length})</b></summary><div class="log">${d.log.map((e) => `<div class="${e.serius ? 's' : ''}">${new Date(e.t).toLocaleTimeString('id-ID')} — ${esc(e.jenis)} ${esc(e.detail)}</div>`).join('') || '<i>kosong</i>'}</div></details>`;
     d.soal.forEach((it) => {
-      h += `<div class="q"><b>Soal ${it.no}</b> <span class="muted">[${it.id} · ${esc(it.bab)} · ${esc(it.topik)}]</span><p>${fmt(it.intro)}</p>${it.code ? `<pre class="code" style="font-size:12.5px">${esc(it.code)}</pre>` : ''}`;
+      const meta = [it.id, it.bab, it.topik].filter(Boolean).map(esc).join(' · ');
+      h += `<div class="q"><b>Soal ${it.no}</b> <span class="muted">[${meta}]</span>`;
+      if (it.passage) {
+        const paras = String(it.passage).split(/\n\s*\n/).map((pr) => `<p>${fmt(pr).replace(/\n/g, '<br>')}</p>`).join('');
+        h += `<div class="d-passage"><div class="d-passage-lbl">Bacaan / Studi Kasus</div>${paras}</div>`;
+      }
+      h += `<p>${fmt(it.intro).replace(/\n/g, '<br>')}</p>`;
+      if (it.code) h += `<pre class="code" style="font-size:12.5px">${esc(it.code)}</pre>`;
+      if (it.svg) h += `<div class="d-svg">${it.svg}</div>`;
       it.parts.forEach((p) => {
         const dtPill = p.dt != null ? `<span class="dt-tag ${p.extreme ? 'ext' : p.fast ? 'fast' : ''}">+${p.tMin}m · Δ${p.dt} dtk${p.extreme ? ' ⚡' : ''}</span>` : '';
-        h += `<div style="margin:8px 0">${p.prompt ? `<div><b>(${esc(p.key)})</b> ${fmt(p.prompt)} <span class="muted">[${p.points}]</span>${dtPill}</div>` : `<div>${dtPill}</div>`}<div class="ans">${esc(p.jawaban) || '<span class="muted">(kosong)</span>'}</div>`;
-        if (p.kind === 'short') h += `<div class="key">Kunci: <b>${esc(p.kunci)}</b> → <span class="${p.skorOtomatis ? 'good' : 'wrong'}">${p.skorOtomatis}/${p.points}</span></div>`;
-        else h += `<div class="key">${(p.rubrik || []).map((x) => '• ' + esc(x)).join('<br>')}${it.keyNotes ? '<br><i>' + esc(it.keyNotes) + '</i>' : ''}<br>Skor uraian (0–${p.points}): <input class="skor" type="number" min="0" max="${p.points}" step="0.5" data-pid="${p.pid}" value="${p.skorManual ?? ''}"> <span class="muted" data-ok="${p.pid}"></span></div>`;
+        const kTag = KIND_LBL[p.kind] ? `<span class="d-kind ${esc(p.kind)}">${KIND_LBL[p.kind]}</span>` : '';
+        const isObj = p.kind === 'mcq' || p.kind === 'mcma' || p.kind === 'tf';
+        h += `<div style="margin:8px 0">`;
+        if (p.prompt) {
+          h += `<div class="d-phead"><b>(${esc(p.key)})</b> ${fmt(p.prompt)} <span class="muted">[${p.points}]</span> ${kTag}${dtPill}</div>`;
+        } else {
+          h += `<div class="d-phead">${kTag}<span class="muted">[${p.points} poin]</span>${dtPill}</div>`;
+        }
+        if (isObj) {
+          const opts = Array.isArray(p.options) && p.options.length
+            ? p.options
+            : (p.kind === 'tf' ? [{ key: 'B', text: 'Benar' }, { key: 'S', text: 'Salah' }] : []);
+          const selSet = parseKeySet(p.jawaban);
+          const keySet = parseKeySet(p.kunci);
+          if (opts.length) {
+            h += `<div class="d-opts">`;
+            opts.forEach((opt) => {
+              const k = String(opt.key || '').trim().toUpperCase();
+              const isSel = selSet.has(k);
+              const isKey = keySet.has(k);
+              const cls = isSel && isKey ? 'both' : isSel ? 'wrong-sel' : isKey ? 'missed-key' : '';
+              const tag = isSel && isKey
+                ? '<span class="d-otag good">✓ Dipilih · Benar</span>'
+                : isSel
+                  ? '<span class="d-otag bad">✕ Dipilih · Salah</span>'
+                  : isKey
+                    ? '<span class="d-otag key">★ Kunci</span>'
+                    : '';
+              h += `<div class="d-opt ${cls}"><span class="d-okey">${esc(k)}</span><span class="d-otxt">${fmt(opt.text)}</span>${tag}</div>`;
+            });
+            h += `</div>`;
+          } else {
+            h += `<div class="ans">${esc(p.jawaban) || '<span class="muted">(kosong)</span>'}</div>`;
+          }
+          h += `<div class="key">Jawaban: <b>${esc(p.jawaban) || '(kosong)'}</b> · Kunci: <b>${esc(p.kunci)}</b> → <span class="${p.skorOtomatis ? 'good' : 'wrong'}">${p.skorOtomatis}/${p.points}</span></div>`;
+        } else if (p.kind === 'short') {
+          h += `<div class="ans">${esc(p.jawaban) || '<span class="muted">(kosong)</span>'}</div>`;
+          h += `<div class="key">Kunci: <b>${esc(p.kunci)}</b> → <span class="${p.skorOtomatis ? 'good' : 'wrong'}">${p.skorOtomatis}/${p.points}</span></div>`;
+        } else {
+          h += `<div class="ans">${esc(p.jawaban) || '<span class="muted">(kosong)</span>'}</div>`;
+          h += `<div class="key">${(p.rubrik || []).map((x) => '• ' + esc(x)).join('<br>')}${it.keyNotes ? '<br><i>' + esc(it.keyNotes) + '</i>' : ''}<br>Skor uraian (0–${p.points}): <input class="skor" type="number" min="0" max="${p.points}" step="0.5" data-pid="${p.pid}" value="${p.skorManual ?? ''}"> <span class="muted" data-ok="${p.pid}"></span></div>`;
+        }
         h += `</div>`;
       });
       h += `</div>`;

@@ -2,16 +2,18 @@
 
 /**
  * Demo Exam Pack — Olympic CBT
- * 5 parameterized, deterministic questions (100 points total):
- *   - Bagian A (Isian Singkat, 4 soal = 70 poin):
- *       Q01 (Matematika / Pencacahan, 15 poin)
- *       Q02 (Logika Proposisi, 15 poin)
- *       Q03 (Tracing Kode C++, 20 poin)
- *       Q04 (Simulasi Grid Robot + Ilustrasi SVG, 20 poin)
+ * 6 parameterized, deterministic questions (100 points total):
+ *   - Bagian A (Objektif & Isian Singkat, 5 soal = 70 poin):
+ *       Q01 (Matematika / Pencacahan, 12 poin, short)
+ *       Q02 (Logika Proposisi, 12 poin, short)
+ *       Q03 (Tracing Kode C++, 16 poin, short)
+ *       Q04 (Simulasi Grid Robot + Ilustrasi SVG, 15 poin, short)
+ *       Q05 (Kompleksitas & Pencarian Biner, 15 poin, mcq acak opsi)
  *   - Bagian B (Uraian Multi-Bagian, 1 soal = 30 poin):
  *       E01 (Rekursi Biner: a, b, c otomatis + d uraian ber-rubrik)
  *
- * Copy this folder to `exams/<your-exam-name>/` to author your own exam pack.
+ * Copy this folder to `exams/<your-exam-name>/` to author your own JS exam pack,
+ * or create `exams/<your-exam-name>/exam.json` for zero-code declarative exams.
  */
 const { makeRng, popcount, bitlen, comb } = require('../../lib/rng');
 const { checkPart, checkPartStrict, normalize } = require('../../lib/grading');
@@ -19,7 +21,7 @@ const { checkPart, checkPartStrict, normalize } = require('../../lib/grading');
 const SHORT = [];
 const ESSAY = [];
 
-// Q01 — Matematika / Kombinatorika (15 poin)
+// Q01 — Matematika / Kombinatorika (12 poin)
 SHORT.push({
   id: 'Q01',
   bab: 'Matematika',
@@ -38,12 +40,12 @@ SHORT.push({
     return {
       intro: `Dari himpunan bilangan bulat {1, 2, …, ${N}}, dipilih dua bilangan berbeda secara acak. Ada berapa banyak pasangan tak-terurut {a, b} sehingga (a + b) habis dibagi ${p}?`,
       code: null,
-      parts: [{ kind: 'short', answer: String(cnt), points: 15 }],
+      parts: [{ kind: 'short', answer: String(cnt), points: 12 }],
     };
   },
 });
 
-// Q02 — Logika Proposisi 4 Variabel (15 poin)
+// Q02 — Logika Proposisi 4 Variabel (12 poin)
 SHORT.push({
   id: 'Q02',
   bab: 'Logika',
@@ -72,12 +74,12 @@ SHORT.push({
     return {
       intro: 'Variabel P, Q, R, S masing-masing bernilai benar atau salah (total 16 kombinasi). `A -> B` bernilai SALAH hanya jika A benar dan B salah. `A xor B` bernilai BENAR jika tepat satu benar. Prioritas: `not`, `and`, `or`, lalu tanda kurung. Berapa banyak kombinasi yang membuat ekspresi berikut bernilai BENAR?',
       code: expr,
-      parts: [{ kind: 'short', answer: String(count), points: 15 }],
+      parts: [{ kind: 'short', answer: String(count), points: 12 }],
     };
   },
 });
 
-// Q03 — Tracing Kode C++ (Siklus Modulo, 20 poin)
+// Q03 — Tracing Kode C++ (Siklus Modulo, 16 poin)
 SHORT.push({
   id: 'Q03',
   bab: 'Pemrograman C++',
@@ -110,12 +112,12 @@ cout << x;`;
     return {
       intro: 'Apa keluaran program C++ berikut?',
       code,
-      parts: [{ kind: 'short', answer: String(x), points: 20 }],
+      parts: [{ kind: 'short', answer: String(x), points: 16 }],
     };
   },
 });
 
-// Q04 — Simulasi Grid Robot (20 poin, dengan ilustrasi SVG adaptif)
+// Q04 — Simulasi Grid Robot (15 poin, dengan ilustrasi SVG adaptif)
 SHORT.push({
   id: 'Q04',
   bab: 'Simulasi',
@@ -151,7 +153,35 @@ SHORT.push({
       intro: `Sebuah robot berada di papan kosong berukuran ${R} baris × ${C} kolom dan mula-mula menghadap Utara. Robot menjalankan rangkaian perintah (${base.map((c) => kata[c]).join(', ')}) sebanyak ${rep} kali berturut-turut. Putar kiri/kanan mengubah arah hadap 90° tanpa berpindah petak. Robot tidak boleh keluar papan pada langkah mana pun. Ada berapa petak awal yang valid?`,
       code: null,
       visual: 'robot-grid',
-      parts: [{ kind: 'short', answer: String(ans), points: 20 }],
+      parts: [{ kind: 'short', answer: String(ans), points: 15 }],
+    };
+  },
+});
+
+// Q05 — Kompleksitas & Pencarian Biner (15 poin, Pilihan Ganda Acak Opsi)
+SHORT.push({
+  id: 'Q05',
+  bab: 'Algoritma & Kompleksitas',
+  topik: 'Batas perbandingan kasus terburuk pada binary search',
+  minSeconds: 30,
+  pembahasan: 'Pada larik berukuran N = 2^k − 1, setiap langkah binary search memeriksa elemen tengah dan membagi sisa elemen menjadi paling banyak 2^(m−1) − 1. Setelah k langkah perbandingan, seluruh ruang pencarian habis, sehingga kasus terburuk tepat k langkah dengan kompleksitas O(log N).',
+  gen(r) {
+    const k = r.pick([8, 9, 10, 11, 12, 13]);
+    const N = (2 ** k) - 1;
+    const rawOpts = r.shuffle([
+      { text: `${k} langkah perbandingan — kompleksitas O(log N)`, ok: true },
+      { text: `${k - 2} langkah perbandingan — kompleksitas O(log N)`, ok: false },
+      { text: `${2 * k} langkah perbandingan — kompleksitas O(log² N)`, ok: false },
+      { text: `${Math.floor(N / 2)} langkah perbandingan — kompleksitas O(N)`, ok: false },
+    ]);
+    const keys = ['A', 'B', 'C', 'D'];
+    const options = rawOpts.map((o, idx) => ({ key: keys[idx], text: o.text }));
+    const correctKey = keys[rawOpts.findIndex((o) => o.ok)];
+    return {
+      intro: `Algoritma binary search (pencarian biner) dijalankan pada larik terurut berisi ${N} elemen berbeda dengan selalu memeriksa elemen tengah lalu membuang separuh bagian yang tidak mungkin. Pada kasus terburuk (elemen target tidak ada di dalam larik), berapa jumlah perbandingan maksimum yang dilakukan beserta kompleksitas waktunya?`,
+      code: null,
+      parts: [{ kind: 'mcq', options, answer: correctKey, points: 15 }],
+      keyNotes: `N = ${N} = 2^${k} − 1 → tepat ${k} perbandingan pada kasus terburuk (${correctKey}).`,
     };
   },
 });
@@ -241,31 +271,49 @@ function publicItems(items) {
   return items.map((it) => ({
     no: it.no,
     id: it.id,
+    bab: it.bab || null,
     section: it.section,
+    passage: it.passage || null,
     intro: it.intro,
-    code: it.code,
+    code: it.code || null,
     visual: it.visual || null,
-    parts: it.parts.map((p) => ({
-      pid: p.pid,
-      key: p.key,
-      kind: p.kind,
-      prompt: p.prompt || null,
-      points: p.points,
-      format: p.format || null,
-    })),
+    svg: it.svg || null,
+    parts: it.parts.map((p) => {
+      const pub = {
+        pid: p.pid,
+        key: p.key,
+        kind: p.kind,
+        prompt: p.prompt || null,
+        points: p.points,
+        format: p.format || null,
+      };
+      if (Array.isArray(p.options)) {
+        pub.options = p.options.map((o) => ({ key: o.key, text: o.text }));
+      }
+      return pub;
+    }),
   }));
 }
 
 const SAMPLE_ITEMS = buildExam('preview', 'preview');
 const TOTAL_POINTS = SAMPLE_ITEMS.reduce((s, q) => s + q.parts.reduce((a, p) => a + p.points, 0), 0);
+const BY_KIND = { mcq: 0, mcma: 0, tf: 0, short: 0, long: 0 };
+SAMPLE_ITEMS.forEach((q) => q.parts.forEach((p) => {
+  if (Object.prototype.hasOwnProperty.call(BY_KIND, p.kind)) BY_KIND[p.kind]++;
+}));
 const EXAM_SUMMARY = {
   totalPoin: TOTAL_POINTS,
   jumlahA: SAMPLE_ITEMS.filter((q) => q.section === 'A').length,
   poinA: SAMPLE_ITEMS.filter((q) => q.section === 'A').reduce((s, q) => s + q.parts.reduce((a, p) => a + p.points, 0), 0),
   jumlahB: SAMPLE_ITEMS.filter((q) => q.section === 'B').length,
   poinB: SAMPLE_ITEMS.filter((q) => q.section === 'B').reduce((s, q) => s + q.parts.reduce((a, p) => a + p.points, 0), 0),
-  poinBOtomatis: SAMPLE_ITEMS.filter((q) => q.section === 'B').reduce((s, q) => s + q.parts.filter((p) => p.kind === 'short').reduce((a, p) => a + p.points, 0), 0),
+  poinBOtomatis: SAMPLE_ITEMS.filter((q) => q.section === 'B').reduce((s, q) => s + q.parts.filter((p) => p.kind !== 'long').reduce((a, p) => a + p.points, 0), 0),
   poinBManual: SAMPLE_ITEMS.filter((q) => q.section === 'B').reduce((s, q) => s + q.parts.filter((p) => p.kind === 'long').reduce((a, p) => a + p.points, 0), 0),
+  byKind: BY_KIND,
 };
 
-module.exports = { buildExam, publicItems, checkPart, checkPartStrict, normalize, TOTAL_POINTS, EXAM_SUMMARY, SHORT, ESSAY };
+const title = 'Demo Olimpiade Informatika & Matematika — Olympic CBT';
+const subject = 'Informatika & Matematika';
+const description = 'Paket ujian terparameterisasi (6 soal, 100 poin): Pencacahan, Logika Proposisi, Tracing C++, Simulasi Grid Robot + SVG, Pilihan Ganda Kompleksitas Binary Search (MCQ acak opsi), dan Uraian Rekursi Biner.';
+
+module.exports = { title, subject, description, buildExam, publicItems, checkPart, checkPartStrict, normalize, TOTAL_POINTS, EXAM_SUMMARY, SHORT, ESSAY };

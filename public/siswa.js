@@ -22,7 +22,7 @@
 
   // ---------- util ----------
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   function tampil(v) { ['v-login', 'v-tunggu', 'v-ujian', 'v-selesai'].forEach((x) => $(x).classList.toggle('hidden', x !== v)); }
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hidden'), 3500); }
   async function api(path, body) {
@@ -194,12 +194,36 @@
       $('t-durasi').textContent = j.durasiMenit; $('t-batas').textContent = j.batasPelanggaran || '—';
       if (j.ringkasanSoal && $('t-skor-list')) {
         const rs = j.ringkasanSoal;
+        const bk = rs.byKind || null;
         $('t-skor-total').textContent = `Struktur soal & penilaian (total ${rs.totalPoin} poin)`;
         const li = [];
-        if (rs.jumlahA) li.push(`<li><b>Bagian A · Isian singkat (${rs.jumlahA} soal):</b> total <b>${rs.poinA} poin</b> (dinilai otomatis).</li>`);
-        if (rs.jumlahB) li.push(`<li><b>Bagian B · Uraian (${rs.jumlahB} soal):</b> total <b>${rs.poinB} poin</b> — bagian pasti dinilai otomatis (${rs.poinBOtomatis} poin), penjelasan langkah dinilai guru (${rs.poinBManual} poin).</li>`);
+        const hasObj = bk ? ((bk.mcq || 0) + (bk.mcma || 0) + (bk.tf || 0) > 0) : false;
+        const hasShort = bk ? ((bk.short || 0) > 0) : true;
+        const labelA = bk
+          ? (hasObj && hasShort ? 'Soal Objektif & Isian' : hasObj ? 'Soal Objektif' : 'Isian Singkat')
+          : 'Isian Singkat';
+        if (rs.jumlahA) li.push(`<li><b>Bagian A · ${labelA} (${rs.jumlahA} soal):</b> total <b>${rs.poinA} poin</b> (dinilai otomatis).</li>`);
+        if (rs.jumlahB) {
+          if (rs.poinBOtomatis > 0 && rs.poinBManual > 0) {
+            li.push(`<li><b>Bagian B · Uraian (${rs.jumlahB} soal):</b> total <b>${rs.poinB} poin</b> — bagian pasti dinilai otomatis (${rs.poinBOtomatis} poin), penjelasan langkah dinilai guru (${rs.poinBManual} poin).</li>`);
+          } else if (rs.poinBManual > 0) {
+            li.push(`<li><b>Bagian B · Uraian (${rs.jumlahB} soal):</b> total <b>${rs.poinB} poin</b> (dinilai guru berdasarkan rubrik).</li>`);
+          } else {
+            li.push(`<li><b>Bagian B (${rs.jumlahB} soal):</b> total <b>${rs.poinB} poin</b>.</li>`);
+          }
+        }
+        if (bk) {
+          const jenis = [];
+          if (bk.mcq) jenis.push(`Pilihan Ganda (${bk.mcq})`);
+          if (bk.mcma) jenis.push(`Pilihan Ganda Kompleks (${bk.mcma})`);
+          if (bk.tf) jenis.push(`Benar/Salah (${bk.tf})`);
+          if (bk.short) jenis.push(`Isian Singkat (${bk.short})`);
+          if (bk.long) jenis.push(`Uraian (${bk.long})`);
+          if (jenis.length) li.push(`<li><b>Jenis soal:</b> ${jenis.join(' · ')}.</li>`);
+        }
         li.push('<li><b>Tidak ada pengurangan nilai</b> untuk jawaban salah atau kosong (skor 0).</li>');
-        li.push('<li>Untuk isian singkat, tulis <b>angka/jawabannya saja</b> tanpa satuan atau kalimat tambahan; bila diminta beberapa nilai, pisahkan dengan <b>spasi</b>.</li>');
+        if (!bk || bk.short > 0) li.push('<li>Untuk <b>isian singkat</b>, tulis angka/jawabannya saja tanpa satuan atau kalimat tambahan; bila diminta beberapa nilai, pisahkan dengan <b>spasi</b>.</li>');
+        if (bk && bk.mcma > 0) li.push('<li>Untuk <b>pilihan ganda kompleks</b>, pilih <b>semua</b> pernyataan atau opsi yang benar.</li>');
         $('t-skor-list').innerHTML = li.join('');
       }
       $('judul').textContent = j.judul; document.title = j.judul;
@@ -673,14 +697,54 @@
   }
 
   function renderIlustrasi(it) {
+    let out = '';
     const v = it.visual || '';
-    if (v === 'pigeonhole' || it.id === 'A12') return renderIlustrasiA12(it.intro || '');
-    if (v === 'stone-game' || it.id === 'A13') return renderIlustrasiA13(it.intro || '');
-    if (v === 'lru-cache' || it.id === 'A14') return renderIlustrasiA14(it.intro || '');
-    if (v === 'buckets' || it.id === 'A15') return renderIlustrasiA15(it.intro || '');
-    if (v === 'robot-grid' || it.id === 'A16') return renderIlustrasiA16(it.intro || '');
-    if (v === 'card-cycle' || it.id === 'B2') return renderIlustrasiB2(it.intro || '');
-    return '';
+    if (v === 'pigeonhole' || it.id === 'A12') out += renderIlustrasiA12(it.intro || '');
+    else if (v === 'stone-game' || it.id === 'A13') out += renderIlustrasiA13(it.intro || '');
+    else if (v === 'lru-cache' || it.id === 'A14') out += renderIlustrasiA14(it.intro || '');
+    else if (v === 'buckets' || it.id === 'A15') out += renderIlustrasiA15(it.intro || '');
+    else if (v === 'robot-grid' || it.id === 'A16') out += renderIlustrasiA16(it.intro || '');
+    else if (v === 'card-cycle' || it.id === 'B2') out += renderIlustrasiB2(it.intro || '');
+    if (it.svg) {
+      out += `<div class="ilust"><div class="ilust-head"><span>Diagram / Ilustrasi</span></div><div class="ilust-body"><div class="ilust-svgwrap">${it.svg}</div></div></div>`;
+    }
+    return out;
+  }
+
+  function renderPassage(passage) {
+    if (!passage) return '';
+    const paras = String(passage).split(/\n\s*\n/).map((p) => `<p>${fmt(p).replace(/\n/g, '<br>')}</p>`).join('');
+    return `<div class="passage-box"><div class="passage-lbl">Bacaan / Studi Kasus</div><div class="passage-body">${paras}</div></div>`;
+  }
+
+  function opsiPart(p) {
+    if (Array.isArray(p.options) && p.options.length) return p.options;
+    if (p.kind === 'tf') return [{ key: 'B', text: 'Benar' }, { key: 'S', text: 'Salah' }];
+    return [];
+  }
+  function parseMulti(val) {
+    return new Set(String(val || '').toUpperCase().split(/[\s,;]+/).filter(Boolean));
+  }
+  function labelBagianA(entries) {
+    const kinds = new Set();
+    entries.forEach(({ it }) => (it.parts || []).forEach((p) => kinds.add(p.kind)));
+    const hasObj = kinds.has('mcq') || kinds.has('mcma') || kinds.has('tf');
+    const hasShort = kinds.has('short');
+    if (hasObj && hasShort) return 'Bagian A · Soal Objektif & Isian';
+    if (hasObj) return 'Bagian A · Soal Objektif';
+    if (hasShort) return 'Bagian A · Isian Singkat';
+    return 'Bagian A';
+  }
+  function labelKartuSoal(it) {
+    if (it.section === 'B') return 'Bagian B · Uraian';
+    const kinds = [...new Set((it.parts || []).map((p) => p.kind))];
+    if (kinds.length === 1) {
+      if (kinds[0] === 'mcq') return 'Bagian A · Pilihan Ganda';
+      if (kinds[0] === 'mcma') return 'Bagian A · Pilihan Ganda Kompleks';
+      if (kinds[0] === 'tf') return 'Bagian A · Benar / Salah';
+      if (kinds[0] === 'short') return 'Bagian A · Isian Singkat';
+    }
+    return 'Bagian A · Soal Objektif & Isian';
   }
 
   // ---------- tampilan soal ----------
@@ -711,7 +775,7 @@
       return `<button type="button" data-i="${i}" class="${cls}" title="Soal ${it.no}">${it.no}${labelUraian ? ' <small>Uraian</small>' : ''}</button>`;
     };
     let navHtml = '';
-    if (secA.length) navHtml += `<div class="qnav-sec"><div class="qnav-lbl">Bagian A · Isian Singkat</div><div class="qnav-grid">${secA.map((x) => btn(x, false)).join('')}</div></div>`;
+    if (secA.length) navHtml += `<div class="qnav-sec"><div class="qnav-lbl">${labelBagianA(secA)}</div><div class="qnav-grid">${secA.map((x) => btn(x, false)).join('')}</div></div>`;
     if (secB.length) navHtml += `<div class="qnav-sec"><div class="qnav-lbl">Bagian B · Uraian</div><div class="qnav-grid b">${secB.map((x) => btn(x, true)).join('')}</div></div>`;
     $('u-nav').innerHTML = navHtml;
     $('u-nav').querySelectorAll('button').forEach((b) => (b.onclick = () => { idx = +b.dataset.i; render(); }));
@@ -721,23 +785,45 @@
     const it = soal[idx];
     const tot = it.parts.reduce((a, p) => a + p.points, 0);
     const isB = it.section === 'B';
-    let h = `<div class="qhead"><div class="qhead-l"><span class="no">Soal ${it.no}</span><span class="sec-badge ${isB ? 'b' : ''}">${isB ? 'Bagian B · Uraian' : 'Bagian A · Isian Singkat'}</span></div><div class="qhead-r"><span class="pts-badge">${tot} poin</span><span id="q-stat" class="qstat"></span></div></div>`;
-    h += `<div class="qbody"><p class="intro">${fmt(it.intro)}</p>`;
+    let h = `<div class="qhead"><div class="qhead-l"><span class="no">Soal ${it.no}</span><span class="sec-badge ${isB ? 'b' : ''}">${labelKartuSoal(it)}</span>${it.bab ? `<span class="bab-badge">${esc(it.bab)}</span>` : ''}</div><div class="qhead-r"><span class="pts-badge">${tot} poin</span><span id="q-stat" class="qstat"></span></div></div>`;
+    h += `<div class="qbody">`;
+    if (it.passage) h += renderPassage(it.passage);
+    h += `<p class="intro">${fmt(it.intro).replace(/\n/g, '<br>')}</p>`;
     if (it.code) h += renderCode(it.code);
     h += renderIlustrasi(it);
     h += `</div><div class="qans">`;
     it.parts.forEach((p) => {
       const raw = jawaban[p.pid] || '';
       const v = esc(raw);
+      const isMcq = p.kind === 'mcq' || p.kind === 'tf';
+      const isMcma = p.kind === 'mcma';
+      const hints = [];
+      if (p.format === 'deret') hints.push('<span class="hint-tag">Pisahkan dengan spasi</span>');
+      if (isMcma) hints.push('<span class="hint-tag multi">Pilih semua yang benar</span>');
       h += `<div class="part">`;
       if (p.prompt) {
-        h += `<div class="part-head"><p class="prompt"><b>(${esc(p.key)})</b> ${fmt(p.prompt)}</p><div class="part-meta">${p.format === 'deret' ? '<span class="hint-tag">Pisahkan dengan spasi</span>' : ''}<span class="pts-badge">${p.points} poin</span></div></div>`;
+        h += `<div class="part-head"><p class="prompt"><b>(${esc(p.key)})</b> ${fmt(p.prompt)}</p><div class="part-meta">${hints.join('')}<span class="pts-badge">${p.points} poin</span></div></div>`;
       } else {
-        h += `<div class="part-head"><p class="prompt"><b>Jawaban kamu</b></p><div class="part-meta">${p.format === 'deret' ? '<span class="hint-tag">Pisahkan dengan spasi</span>' : ''}</div></div>`;
+        const defPrompt = isMcma ? 'Pilih jawaban kamu' : p.kind === 'tf' ? 'Pilih Benar atau Salah' : p.kind === 'mcq' ? 'Pilih satu jawaban yang tepat' : 'Jawaban kamu';
+        h += `<div class="part-head"><p class="prompt"><b>${defPrompt}</b></p><div class="part-meta">${hints.join('')}</div></div>`;
       }
-      if (p.kind === 'long') {
+      if (isMcq || isMcma) {
+        const opts = opsiPart(p);
+        const selSet = isMcma ? parseMulti(raw) : new Set([String(raw).trim().toUpperCase()].filter(Boolean));
+        const listCls = `opt-list${p.kind === 'tf' ? ' tf' : ''}`;
+        const roleList = isMcma ? 'group' : 'radiogroup';
+        h += `<div class="${listCls}" role="${roleList}" data-opt-group="${esc(p.pid)}">`;
+        opts.forEach((opt) => {
+          const k = String(opt.key || '').trim().toUpperCase();
+          const isSel = selSet.has(k);
+          h += `<button type="button" class="opt-card${isMcma ? ' multi' : ''}${isSel ? ' sel' : ''}" role="${isMcma ? 'checkbox' : 'radio'}" aria-checked="${isSel ? 'true' : 'false'}" data-opt-pid="${esc(p.pid)}" data-opt-key="${esc(k)}" data-opt-kind="${esc(p.kind)}">`;
+          if (isMcma) h += `<span class="opt-chk" aria-hidden="true">✓</span>`;
+          h += `<span class="opt-key">${esc(k)}</span><span class="opt-txt">${fmt(opt.text)}</span></button>`;
+        });
+        h += `</div>`;
+      } else if (p.kind === 'long') {
         h += `<textarea data-pid="${p.pid}" rows="10" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Tuliskan penjelasan dan langkahmu di sini…">${v}</textarea>`;
-        h += `<div class="ta-meta"><span>Tulis langkah &amp; alasanmu memakai angka dari soalmu sendiri.</span><span data-cnt="${p.pid}">${hitungKata(raw)} kata · ${raw.length} karakter</span></div>`;
+        h += `<div class="ta-meta"><span>Tulis langkah &amp; alasanmu dengan jelas dan runtut.</span><span data-cnt="${p.pid}">${hitungKata(raw)} kata · ${raw.length} karakter</span></div>`;
       } else {
         h += `<input data-pid="${p.pid}" value="${v}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="${p.format === 'deret' ? 'Contoh: 3 1 4 1 (pisahkan dengan spasi)' : 'Ketik jawaban di sini…'}">`;
       }
@@ -745,7 +831,7 @@
     });
     h += `</div>`;
     $('u-soal').innerHTML = h;
-    $('u-soal').querySelectorAll('[data-pid]').forEach((el) => {
+    $('u-soal').querySelectorAll('input[data-pid], textarea[data-pid]').forEach((el) => {
       let prevLen = el.value.length;
       el.addEventListener('input', () => {
         const pid = el.dataset.pid;
@@ -756,6 +842,36 @@
         if (cntEl) cntEl.textContent = `${hitungKata(el.value)} kata · ${el.value.length} karakter`;
         $('u-simpan').textContent = 'menyimpan…'; $('u-simpan').className = 'pill';
         clearTimeout(render.t); render.t = setTimeout(sync, 1200);
+        renderNav();
+      });
+    });
+    $('u-soal').querySelectorAll('.opt-card[data-opt-pid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = btn.dataset.optPid;
+        const key = btn.dataset.optKey;
+        const kind = btn.dataset.optKind;
+        if (kind === 'mcma') {
+          const set = parseMulti(jawaban[pid]);
+          if (set.has(key)) set.delete(key); else set.add(key);
+          jawaban[pid] = [...set].sort().join(' ');
+          const isSel = set.has(key);
+          btn.classList.toggle('sel', isSel);
+          btn.setAttribute('aria-checked', isSel ? 'true' : 'false');
+        } else {
+          jawaban[pid] = key;
+          const grp = btn.closest('[data-opt-group]');
+          if (grp) {
+            grp.querySelectorAll('.opt-card').forEach((o) => {
+              const on = o.dataset.optKey === key;
+              o.classList.toggle('sel', on);
+              o.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+          }
+        }
+        kotor[pid] = true;
+        simpanLokal();
+        $('u-simpan').textContent = 'menyimpan…'; $('u-simpan').className = 'pill';
+        clearTimeout(render.t); render.t = setTimeout(sync, 600);
         renderNav();
       });
     });
