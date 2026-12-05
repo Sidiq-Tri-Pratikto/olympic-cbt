@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olympic CBT</title>
+<link rel="stylesheet" href="/static/gaya.css">
+</head>
+<body class="siswa" translate="no">
+<div id="watermark" aria-hidden="true"></div>
+
+<!-- 1. Login -->
+<main id="v-login" class="view card narrow">
+  <h1 id="judul">Olympic CBT</h1>
+  <p class="muted">Sudah punya token? Masukkan di sini untuk masuk.</p>
+  <form id="f-login" autocomplete="off">
+    <input id="in-token" maxlength="12" placeholder="TOKEN" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <button type="submit" class="btn primary">Masuk</button>
+  </form>
+  <p id="login-err" class="err"></p>
+  <div id="daftar-box" class="hidden">
+    <hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
+    <h2>Belum punya token? Daftar di sini</h2>
+    <form id="f-daftar" autocomplete="off" class="stack">
+      <input id="in-nama" maxlength="80" placeholder="Nama lengkap" autocomplete="off" required>
+      <input id="in-sekolah" maxlength="80" placeholder="Asal sekolah / instansi" autocomplete="off" required>
+      <input id="in-kode" maxlength="12" placeholder="Kode akses" autocomplete="off" autocapitalize="characters" required>
+      <button type="submit" class="btn primary">Daftar &amp; dapatkan token</button>
+    </form>
+    <p id="daftar-err" class="err"></p>
+  </div>
+  <a id="btn-keluar-login" class="btn big hidden" href="/keluar-seb" style="margin-top:14px">Keluar dari Safe Exam Browser</a>
+</main>
+
+<!-- 2. Menunggu / aturan -->
+<main id="v-tunggu" class="view card narrow hidden">
+  <h1>Halo, <span id="t-nama"></span></h1>
+  <p class="muted" id="t-info"></p>
+  <div id="t-token-baru" class="tokenbaru hidden">Token kamu: <b id="t-token"></b><br><span>Catat token ini. Kamu memerlukannya bila harus masuk lagi (misalnya perangkat mati).</span></div>
+  <div class="skor-box">
+    <b id="t-skor-total">Struktur soal &amp; penilaian</b>
+    <ul id="t-skor-list">
+      <li>Memuat informasi struktur soal…</li>
+    </ul>
+  </div>
+  <ol class="aturan">
+    <li>Ujian berlangsung <b id="t-durasi">60</b> menit sejak kamu menekan <b>Mulai</b>. Jawaban tersimpan otomatis.</li>
+    <li>Ujian berjalan dalam <b>layar penuh</b>. Keluar dari layar penuh, berpindah jendela/aplikasi, atau membuka tab lain <b>tercatat</b>.</li>
+    <li>Setelah <b id="t-batas">2</b> pelanggaran, ujianmu <b>terkunci</b> dan hanya bisa dibuka oleh pengawas. Waktu tetap berjalan selama terkunci.</li>
+    <li>Salin–tempel dinonaktifkan. Kerjakan coretan di kertas dan tulis tokenmu di bagian atas untuk keperluan verifikasi bila diminta.</li>
+    <li>Kamera dipakai untuk pengawasan bila perangkatmu punya kamera. Pastikan wajahmu terlihat jelas.</li>
+    <li>Setiap peserta mendapat angka/varian soal yang <b>berbeda</b>. Jawaban peserta lain tidak akan cocok dengan soalmu.</li>
+  </ol>
+  <div id="cam-box" class="cam-box hidden">
+    <video id="cam" autoplay muted playsinline></video>
+    <div><b>Kamera pengawasan</b><p class="muted" id="cam-msg">Ujian ini memakai kamera. Foto wajahmu diambil berkala dan saat terjadi pelanggaran. Tidak punya kamera? Coba tekan tombol di bawah lalu pilih "Lanjut tanpa kamera".</p>
+    <button id="btn-cam" class="btn">Nyalakan kamera</button> <button id="btn-tanpa-cam" class="btn sm hidden">Lanjut tanpa kamera (tercatat)</button></div>
+  </div>
+  <button id="btn-mulai" class="btn primary big" disabled>Menunggu ujian dibuka…</button>
+  <a id="btn-keluar-tunggu" class="btn big hidden" href="/keluar-seb">Keluar dari Safe Exam Browser</a>
+  <p id="t-keluar-note" class="muted hidden" style="font-size:13px;margin:6px 0 0;text-align:center">Pastikan token sudah dicatat. Tekan tombol di atas untuk keluar dari SEB tanpa password.</p>
+  <p id="tunggu-err" class="err"></p>
+</main>
+
+<!-- 3. Ujian -->
+<div id="v-ujian" class="view hidden">
+  <header class="bar">
+    <div class="bar-left">
+      <div class="cam-wrap hidden" id="cam-wrap"><video id="cam-mini" class="cam-mini" autoplay muted playsinline></video><span class="cam-dot" title="Kamera aktif"></span></div>
+      <div class="who"><b id="u-nama"></b><span class="tok-badge" id="u-kode"></span></div>
+    </div>
+    <div class="bar-mid">
+      <span id="u-simpan" class="pill">tersimpan</span>
+      <span id="u-langgar" class="pill warn hidden"></span>
+      <div class="top-prog" title="Progres soal terisi lengkap">
+        <span id="u-prog-txt">0/0</span>
+        <div class="pbar"><i id="u-prog-bar" style="width:0%"></i></div>
+      </div>
+    </div>
+    <div class="bar-right">
+      <div class="fsctl" role="group" aria-label="Ukuran teks">
+        <button type="button" id="btn-fs-dec" title="Perkecil teks">A−</button>
+        <button type="button" id="btn-fs-rst" title="Ukuran teks normal">A</button>
+        <button type="button" id="btn-fs-inc" title="Perbesar teks">A+</button>
+      </div>
+      <div class="timer" id="u-timer">--:--</div>
+    </div>
+  </header>
+
+  <div class="exam-layout">
+    <main class="exam-main">
+      <article id="u-soal" class="qcard"></article>
+      <div class="qcard-foot">
+        <button type="button" id="btn-prev" class="btn">← Sebelumnya</button>
+        <span id="u-pos" class="muted"></span>
+        <button type="button" id="btn-next" class="btn primary">Berikutnya →</button>
+      </div>
+    </main>
+
+    <aside class="exam-side">
+      <div class="navcard">
+        <div class="navcard-head">
+          <div class="navcard-ttl"><b>Navigasi Soal</b><span id="s-prog-txt" class="muted">0 / 0 lengkap</span></div>
+          <div class="pbar lg"><i id="s-prog-bar" style="width:0%"></i></div>
+        </div>
+        <nav id="u-nav" class="qnav-groups" aria-label="Daftar nomor soal"></nav>
+        <div class="nav-legend">
+          <span><i class="lg-dot ok"></i>Lengkap</span>
+          <span><i class="lg-dot half"></i>Sebagian</span>
+          <span><i class="lg-dot"></i>Belum</span>
+        </div>
+        <button type="button" id="btn-kumpul-side" class="btn danger big nav-submit">Kumpulkan Jawaban</button>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <button type="button" id="btn-prev-m" class="btn">←</button>
+    <span id="u-pos-m" class="muted"></span>
+    <button type="button" id="btn-next-m" class="btn primary">→</button>
+    <button type="button" id="btn-kumpul" class="btn danger">Kumpulkan</button>
+  </footer>
+</div>
+
+<!-- 4. Selesai -->
+<main id="v-selesai" class="view card narrow hidden">
+  <h1>Jawabanmu sudah dikumpulkan</h1>
+  <p id="s-info" class="muted"></p>
+  <p>Terima kasih. Jawabanmu sudah tersimpan. Kamu boleh menutup halaman ini.</p>
+  <a id="btn-keluar-selesai" class="btn primary big hidden" href="/keluar-seb">Keluar dari Safe Exam Browser</a>
+</main>
+
+<!-- Overlay: layar penuh -->
+<div id="ov-fs" class="overlay hidden">
+  <div class="card narrow">
+    <h2>Kembali ke layar penuh</h2>
+    <p>Ujian hanya bisa dikerjakan dalam layar penuh. Kejadian ini sudah tercatat.</p>
+    <button id="btn-fs" class="btn primary big">Kembali ke layar penuh</button>
+  </div>
+</div>
+
+<!-- Overlay: terkunci -->
+<div id="ov-kunci" class="overlay danger hidden">
+  <div class="card narrow">
+    <h2>Ujianmu terkunci</h2>
+    <p>Terdeteksi berpindah dari halaman ujian. Hubungi pengawas (sebutkan nama dan tokenmu) agar kuncinya dibuka. Waktu tetap berjalan.</p>
+    <form id="f-pin" autocomplete="off"><input id="in-pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off"><button class="btn">Buka</button></form>
+    <p id="pin-err" class="err"></p>
+  </div>
+</div>
+
+<!-- Overlay: konfirmasi kumpul -->
+<div id="ov-konfirm" class="overlay hidden">
+  <div class="card narrow">
+    <h2>Kumpulkan sekarang?</h2>
+    <p id="k-info"></p>
+    <p>Setelah dikumpulkan, jawaban tidak bisa diubah.</p>
+    <div class="row"><button id="btn-batal" class="btn">Batal</button><button id="btn-yakin" class="btn danger">Ya, kumpulkan</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/siswa.js"></script>
+</body>
+</html>

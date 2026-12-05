@@ -1,0 +1,22 @@
+{
+  "judul": "Simulasi Ujian Olimpiade — Olympic CBT",
+  "examPack": "demo-olympiad",
+  "durasiMenit": 60,
+  "port": 18080,
+  "passwordGuru": "ganti-password-ini",
+  "pinPengawas": "2468",
+  "seedUjian": "demo-2026",
+  "kunciSetelahPelanggaran": 2,
+  "wajibSEB": false,
+  "sebConfigKey": "",
+  "passwordKeluarSEB": "pengawas123",
+  "toleransiPutusDetik": 25,
+  "kamera": true,
+  "intervalFotoDetik": 20,
+  "daftarMandiri": true,
+  "kodeAkses": "DEMO26",
+  "maksPeserta": 150,
+  "tutupDaftarMenit": 0,
+  "batasAkhirMenit": 60,
+  "kodeHP": ""
+}

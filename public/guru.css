@@ -1,0 +1,123 @@
+/* Dasbor ujian & audit forensik (dimuat setelah gaya.css) */
+body.guru{background:#f3f5f9;font-size:15px}
+.guru .login{text-align:center;max-width:400px;padding:32px 28px}
+.guru .login .logo{width:44px;height:44px;margin:0 auto 10px;border-radius:12px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.guru .login form{display:flex;gap:8px;margin-top:16px}
+
+.guru .top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.guru .top .ttl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.guru .top h1{font-size:19px;margin:0}
+.guru .top .ctl{display:flex;gap:8px}
+.guru .jam{font:600 14px ui-monospace,Menlo,monospace;color:var(--muted)}
+.guru .jam b{color:var(--ink);font-size:16px}
+
+.guru .wrap{max-width:1400px;margin:0 auto;padding:20px 24px 60px;display:flex;flex-direction:column;gap:16px}
+
+.guru .st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#eef0f4;color:var(--muted);white-space:nowrap}
+.guru .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
+.guru .st.mengerjakan,.guru .st.berjalan{background:#e3edfc;color:var(--pri)}
+.guru .st.berjalan::before{animation:kedip 1.4s infinite}
+.guru .st.selesai{background:var(--okbg);color:var(--ok)}
+.guru .st.terkunci{background:var(--badbg);color:var(--bad)}
+.guru .st.menunggu{background:var(--warnbg);color:var(--warn)}
+@keyframes kedip{50%{opacity:.2}}
+
+.guru .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.guru .ic{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.guru .ic .lbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.guru .ic .val{display:flex;align-items:center;gap:8px;min-width:0}
+.guru .ic .val code{background:none;padding:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guru .ic .val .besar{font:700 24px ui-monospace,Menlo,monospace;letter-spacing:3px}
+.guru .ic .sub{font-size:13px;color:var(--muted)}
+.guru .salin{margin-left:auto;flex:none;font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.guru .salin:hover{background:#f5f7fa}
+
+.guru .kartu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.guru .sc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
+.guru .sc:hover{border-color:#b9c3d3}
+.guru .sc.on{border-color:var(--pri);box-shadow:0 0 0 2px #d6e3fb}
+.guru .sc .n{font:700 28px/1.1 system-ui;display:block}
+.guru .sc .k{font-size:13px;color:var(--muted)}
+.guru .sc.bad .n{color:var(--bad)}.guru .sc.bad.ada{background:var(--badbg);border-color:#f3b8b2}
+.guru .sc.warn .n{color:var(--warn)}.guru .sc.ok .n{color:var(--ok)}.guru .sc.pri .n{color:var(--pri)}
+
+.guru .aksi{background:#fff;border:1px solid #f3b8b2;border-left:4px solid var(--bad);border-radius:12px;padding:12px 16px}
+.guru .aksi h2{font-size:15px;margin:0 0 8px;color:var(--bad)}
+.guru .aksi ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.guru .aksi li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #f6e1de}
+.guru .aksi li:first-child{border-top:0}
+.guru .aksi li .why{font-size:13px;color:var(--muted)}
+.guru .aksi li .btns{margin-left:auto;display:flex;gap:6px}
+
+.guru .panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.guru .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);margin:0}
+.guru .tools input{max-width:300px;padding:7px 10px;font-size:14px}
+.guru .tools select{max-width:210px;padding:7px 10px;font-size:14px}
+.guru .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.guru .seg button{font:inherit;font-size:13.5px;padding:6px 12px;border:0;background:#fff;cursor:pointer;color:var(--muted)}
+.guru .seg button.on{background:#eef3fc;color:var(--pri);font-weight:600}
+.guru .menu{position:relative;margin-left:auto}
+.guru .menu summary{list-style:none;font-size:14px;padding:7px 12px}
+.guru .menu summary::-webkit-details-marker{display:none}
+.guru .menu-isi{position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;min-width:240px;display:flex;flex-direction:column}
+.guru .menu-isi a{padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px}
+.guru .menu-isi a:hover{background:#f2f5f9}
+.guru .menu-isi hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+.guru .tblwrap{overflow-x:auto}
+.guru table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+.guru th,.guru td{border-bottom:1px solid #eceff3;padding:9px 10px;text-align:left;vertical-align:middle}
+.guru th{position:static;background:#fafbfc;font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap;user-select:none}
+.guru th.sort::after{content:" ↓";color:var(--pri)}.guru th.sort.up::after{content:" ↑"}
+.guru tbody tr:hover td{background:#f8fafc}
+.guru tr.kunci td{background:#fff5f4}.guru tr.lost td{background:#fffaf0}
+.guru tr.kunci td:first-child{box-shadow:inset 3px 0 0 var(--bad)}.guru tr.lost td:first-child{box-shadow:inset 3px 0 0 #e0a43a}
+.guru td .nm{font-weight:600}
+.guru td .meta{font-size:12.5px;color:var(--muted)}
+.guru .badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:#eef0f4;color:var(--muted);margin-left:4px;vertical-align:1px}
+.guru .badge.hp{background:#f3e8ff;color:#7a3fbf}.guru .badge.seb{background:#e3edfc;color:var(--pri)}
+.guru .prog{display:flex;align-items:center;gap:8px;min-width:110px}
+.guru .prog .pb{flex:1;height:6px;border-radius:99px;background:#eceff3;overflow:hidden}
+.guru .prog .pb i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.guru .prog span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.guru .pel{display:inline-flex;min-width:24px;justify-content:center;font-weight:700;border-radius:6px;padding:0 6px}
+.guru .pel.ada{background:var(--badbg);color:var(--bad)}
+.guru .nilai b{font-size:16px}
+.guru .acts{display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-end;white-space:nowrap}
+.guru .badge,.guru td code{white-space:nowrap}
+.guru .acts .btn{padding:4px 9px;font-size:12.5px}
+.guru .btn.ghost{background:transparent}
+.guru .kosong{text-align:center;color:var(--muted);padding:30px}
+.guru .thumb{width:52px;height:39px;border-radius:6px}
+.guru .nofoto{width:52px;height:39px;border-radius:6px;background:#eef0f4;display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-size:16px}
+
+/* Forensic risk badges & timing pills */
+.guru .risk{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.guru .risk.RENDAH{background:#dcfce7;color:#166534}
+.guru .risk.SEDANG{background:#fef3c7;color:#92400e}
+.guru .risk.KUAT{background:#fee2e2;color:#b91c1c}
+.guru .fbox{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13.5px}
+.guru .fbox.KUAT{background:#fef2f2;border-color:#fca5a5}
+.guru .fbox.SEDANG{background:#fffbeb;border-color:#fcd34d}
+.guru .fbox ul{margin:6px 0 0;padding-left:18px}
+.guru .dt-tag{display:inline-block;font-size:11.5px;font-family:ui-monospace,Menlo,monospace;padding:1px 6px;border-radius:5px;background:#eef2f7;color:#475569;margin-left:6px}
+.guru .dt-tag.fast{background:#fef3c7;color:#92400e;font-weight:700}
+.guru .dt-tag.ext{background:#fee2e2;color:#b91c1c;font-weight:700}
+
+.guru .camgrid{padding:14px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.guru .camgrid .cell{border-radius:10px;padding:8px;font-size:12.5px}
+.guru .camgrid .cell b{font-size:13.5px}
+
+.guru .drawer{width:min(900px,100%);padding:0}
+.guru .drawer .dh{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:10px;z-index:2}
+.guru .drawer .dh h2{margin:0;font-size:18px}
+.guru .drawer .db{padding:14px 20px}
+.guru .drawer .ring{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.guru .drawer .ring div{background:#f6f8fb;border-radius:8px;padding:8px 10px}
+.guru .drawer .ring b{display:block;font-size:18px}
+.guru .drawer .ring span{font-size:12px;color:var(--muted)}
+.guru .drawer details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+.guru .drawer summary{cursor:pointer}
+
+.guru .toast{bottom:24px}
+@media (max-width:700px){.guru .top{padding:10px 14px}.guru .wrap{padding:14px}.guru .menu{margin-left:0}.guru .tools input,.guru .tools select{max-width:none;flex:1 1 160px}}

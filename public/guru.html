@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dasbor Ujian · Olympic CBT</title>
+<link rel="stylesheet" href="/static/gaya.css">
+<link rel="stylesheet" href="/static/guru.css">
+</head>
+<body class="guru">
+<main id="g-login" class="card narrow login">
+  <div class="logo">◆</div>
+  <h1>Dasbor Olympic CBT</h1>
+  <p class="muted">Masuk untuk memantau ujian dan audit forensik.</p>
+  <form id="f-glogin"><input id="in-pw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn primary">Masuk</button></form>
+  <p id="g-err" class="err"></p>
+</main>
+
+<div id="g-app" class="hidden">
+  <header class="top">
+    <div class="ttl">
+      <h1 id="g-judul">Dasbor</h1>
+      <span id="g-status" class="st"></span>
+      <span id="g-jam" class="jam"></span>
+    </div>
+    <div class="ctl">
+      <button id="b-mulai" class="btn primary">Buka ujian</button>
+      <button id="b-tutup" class="btn danger">Tutup ujian</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="info" id="g-info"></section>
+    <section class="kartu" id="g-stats"></section>
+    <section id="g-aksi" class="aksi hidden"></section>
+
+    <section class="panel">
+      <div class="tools">
+        <div class="seg">
+          <button id="v-tabel" class="on">📋 Tabel</button>
+          <button id="v-kamera">📷 Kamera</button>
+          <button id="v-forensik">🛡️ Forensik</button>
+        </div>
+        <input id="g-cari" placeholder="Cari nama, sekolah, atau token…">
+        <select id="g-filter">
+          <option value="">Semua peserta</option>
+          <option value="risiko-kuat">Risiko forensik KUAT</option>
+          <option value="risiko-sedang">Risiko forensik SEDANG</option>
+          <option value="melanggar">Ada pelanggaran</option>
+          <option value="terkunci">Terkunci</option>
+          <option value="putus">Terputus &gt;30 dtk</option>
+          <option value="belum-mulai">Belum mulai</option>
+          <option value="mengerjakan">Mengerjakan</option>
+          <option value="selesai">Selesai</option>
+          <option value="nilai">Uraian belum dinilai</option>
+          <option value="hp">Pakai HP</option>
+        </select>
+        <details class="menu">
+          <summary class="btn">⬇ Unduh &amp; cetak</summary>
+          <div class="menu-isi">
+            <a href="/guru/export/nilai.csv">Nilai (CSV)</a>
+            <a href="/guru/export/jawaban.csv">Semua jawaban (CSV)</a>
+            <a href="/guru/export/log.csv">Log kejadian (CSV)</a>
+            <a href="/guru/export/forensik.csv">Audit forensik (CSV)</a>
+            <hr>
+            <a href="/guru/cetak" target="_blank">Lembar soal cadangan</a>
+            <a href="/guru/cetak?kunci=1" target="_blank">Kunci semua varian</a>
+            <a href="/guru/kartu-token" target="_blank">Kartu token</a>
+            <hr>
+            <a href="/guru/seb">File konfigurasi SEB</a>
+          </div>
+        </details>
+      </div>
+      <div id="g-grid" class="camgrid hidden"></div>
+      <div class="tblwrap hidden" id="g-fwrap">
+        <table>
+          <thead><tr>
+            <th>Risiko</th><th>Peserta</th><th>Token</th><th>Skor Ujian</th><th>Kecepatan &amp; Burst</th><th>Temuan Forensik</th><th></th>
+          </tr></thead>
+          <tbody id="g-frows"></tbody>
+        </table>
+        <p id="g-fkosong" class="kosong hidden">Belum ada peserta yang mulai mengerjakan.</p>
+      </div>
+      <div class="tblwrap" id="g-tblwrap">
+        <table id="g-tabel">
+          <thead><tr>
+            <th data-k="urut">#</th><th>Foto</th><th data-k="nama">Peserta</th><th data-k="token">Token</th><th data-k="status">Status</th>
+            <th data-k="terjawab">Progres</th><th data-k="sisaDetik">Sisa</th><th data-k="pelanggaran">Pelanggaran</th>
+            <th data-k="skorRisiko">Risiko</th><th data-k="lastSeenDetik">Aktif</th><th data-k="nilaiTotal">Nilai</th><th></th>
+          </tr></thead>
+          <tbody id="g-rows"></tbody>
+        </table>
+        <p id="g-kosong" class="kosong hidden">Belum ada peserta yang cocok.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<aside id="drawer" class="drawer hidden"></aside>
+<div id="g-toast" class="toast hidden"></div>
+<script src="/static/guru.js"></script>
+</body>
+</html>

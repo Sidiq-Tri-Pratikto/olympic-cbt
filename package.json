@@ -1,0 +1,26 @@
+{
+  "name": "olympic-cbt",
+  "version": "1.0.0",
+  "description": "Zero-dependency Computer-Based Testing (CBT) platform with deterministic per-student parameterized questions, Safe Exam Browser integration, and built-in anti-cheating forensics.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "tokens": "node server.js --buat-token 50",
+    "export-pdf": "node scripts/export-pdf.js",
+    "test": "node test/smoke.test.js"
+  },
+  "keywords": [
+    "cbt",
+    "exam",
+    "olympiad",
+    "safe-exam-browser",
+    "randomized-questions",
+    "anti-cheating",
+    "zero-dependency",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

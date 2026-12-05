@@ -1,0 +1,16 @@
+# Runtime & sensitive exam data (NEVER commit student data or secrets!)
+config.json
+siswa.csv
+siswa*.csv.bak
+data/
+output/
+*.pdf
+*.seb
+ALAMAT-UJIAN.txt
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
